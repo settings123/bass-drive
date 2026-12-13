@@ -31,10 +31,54 @@ body {
 
 header {
     text-align: center;
-    padding: 18px 0;
+    padding: 15px 0;
     letter-spacing: 5px;
-    font-size: 19px;
+    font-size: 21px;
+    font-weight: 900;
+}
+
+#status {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 15px;
     font-weight: 800;
+    letter-spacing: 3px;
+    color: #888;
+}
+
+#indicator {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #555;
+}
+
+body.playing #indicator {
+    background: #00e676;
+    box-shadow: 0 0 18px #00e676;
+    animation: pulse 1.5s infinite;
+}
+
+body.playing #status {
+    color: #00e676;
+}
+
+body.paused #indicator {
+    background: #ff4444;
+    box-shadow: 0 0 12px #e89393;
+}
+
+body.paused #status {
+    color: #f88c8c;
+}
+
+@keyframes pulse {
+    50% {
+        opacity: .35;
+    }
 }
 
 .controls {
@@ -48,49 +92,58 @@ header {
 button {
     flex: 1;
     width: 100%;
-    border: none;
+    border: 3px solid #292929;
     border-radius: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
     gap: 18px;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: 3px;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 4px;
     cursor: pointer;
-    transition: opacity .15s;
+    transition: background .2s, border-color .2s, color .2s;
 }
 
 button:active {
-    opacity: .7;
-}
-
-#play {
-    background: #e8e8e8;
-    color: #080808;
-}
-
-#pause {
-    background: #202020;
-    color: #fff;
+    transform: scale(.98);
 }
 
 svg {
-    width: 85px;
-    height: 85px;
+    width: 95px;
+    height: 95px;
     fill: currentColor;
 }
 
-#status {
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #888;
-    font-size: 12px;
-    letter-spacing: 2px;
+#play {
+    background: #171717;
+    color: #777;
 }
+
+#pause {
+    background: #171717;
+    color: #777;
+}
+
+body.playing #play {
+    background: #55e490;
+    border-color: #3cd189;
+    color: #001b0b;
+}
+
+body.paused #pause {
+    background: #943333;
+    border-color: #c93131;
+    color: white;
+}
+
+body.connecting #play {
+    background: #333;
+    border-color: #888;
+    color: white;
+}
+
 </style>
 </head>
 
@@ -98,26 +151,29 @@ svg {
 
 <header>BASSDRIVE</header>
 
+<div id="status">
+    <span id="indicator"></span>
+    <span id="statusText">CONNECTING</span>
+</div>
+
 <div class="controls">
 
     <button id="play" onclick="playRadio()">
         <svg viewBox="0 0 100 100">
-            <path d="M30 15 L82 50 L30 85 Z"/>
+            <path d="M25 10 L90 50 L25 90 Z"/>
         </svg>
         PLAY
     </button>
 
     <button id="pause" onclick="pauseRadio()">
         <svg viewBox="0 0 100 100">
-            <rect x="23" y="15" width="19" height="70" rx="3"/>
-            <rect x="58" y="15" width="19" height="70" rx="3"/>
+            <rect x="19" y="10" width="25" height="80" rx="4"/>
+            <rect x="56" y="10" width="25" height="80" rx="4"/>
         </svg>
         PAUSE
     </button>
 
 </div>
-
-<div id="status">CONNECTING...</div>
 
 <audio id="radio" preload="none" playsinline>
     <source src="https://chi2.bassdrive.net/stream?time=1797187190112">
@@ -125,33 +181,50 @@ svg {
 
 <script>
 const radio = document.getElementById("radio");
-const statusText = document.getElementById("status");
+const statusText = document.getElementById("statusText");
+
+function setStatus(state, message) {
+    document.body.classList.remove(
+        "playing",
+        "paused",
+        "connecting"
+    );
+
+    document.body.classList.add(state);
+    statusText.textContent = message;
+}
 
 function playRadio() {
-    statusText.textContent = "CONNECTING...";
+    setStatus("connecting", "CONNECTING");
 
-    radio.play().then(() => {
-        statusText.textContent = "PLAYING BASSDRIVE";
-    }).catch(() => {
-        statusText.textContent = "TAP PLAY TO START";
+    radio.play().catch(() => {
+        setStatus("paused", "TAP PLAY");
     });
 }
 
 function pauseRadio() {
     radio.pause();
-    statusText.textContent = "PAUSED";
+    setStatus("paused", "PAUSED");
 }
 
-radio.addEventListener("waiting", () => {
-    statusText.textContent = "BUFFERING...";
+radio.addEventListener("playing", () => {
+    setStatus("playing", "LIVE");
 });
 
-radio.addEventListener("playing", () => {
-    statusText.textContent = "PLAYING BASSDRIVE";
+radio.addEventListener("waiting", () => {
+    setStatus("connecting", "BUFFERING");
+});
+
+radio.addEventListener("pause", () => {
+    setStatus("paused", "PAUSED");
 });
 
 radio.addEventListener("error", () => {
-    statusText.textContent = "STREAM UNAVAILABLE";
+    setStatus("paused", "STREAM ERROR");
+});
+
+radio.addEventListener("ended", () => {
+    setStatus("paused", "STREAM ENDED");
 });
 
 window.addEventListener("load", () => {
