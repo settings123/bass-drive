@@ -225,9 +225,22 @@
             cursor: pointer
         }
 
-        .control.primary {
-            background: var(--green);
-            color: #07130b
+        .control {
+            border: 3px solid #292929;
+            background: #171717;
+            color: #999
+        }
+
+        .control.active#play {
+            background: #55e490;
+            border-color: #3cd189;
+            color: #001b0b
+        }
+
+        .control.active#pause {
+            background: #943333;
+            border-color: #c93131;
+            color: #fff
         }
 
         .control:disabled {
@@ -346,18 +359,6 @@
             white-space: nowrap
         }
 
-        .foot {
-            color: #89948c;
-            font-size: 12px;
-            margin-top: 22px;
-            line-height: 1.6;
-            padding: 0 2px
-        }
-
-        .foot a {
-            color: #c3cec6
-        }
-
         @media(min-width:700px) {
             body {
                 padding: 24px 30px 0;
@@ -457,7 +458,7 @@
                 <div class="time-row"><span id="elapsed">0:00</span><span id="duration">--:--</span></div>
             </div>
             <div class="controls">
-                <button class="control primary" id="play" type="button" disabled><span aria-hidden="true">▶</span><span
+                <button class="control" id="play" type="button" disabled><span aria-hidden="true">▶</span><span
                         id="play-label">PLAY</span></button>
                 <button class="control" id="pause" type="button" disabled><svg class="button-svg" viewBox="0 0 24 24"
                         aria-hidden="true">
@@ -470,20 +471,21 @@
         <div class="section-title">RECENT SHOWS FIRST</div>
         <div class="scroller">
             <div class="list" id="list" aria-label="Archived broadcasts"></div>
-            <div class="foot">Audio streams directly from Bassdrive Archives. For safer use, choose a show and start
-                playback before driving. <a
-                    href="https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/">Original
-                    archive</a>.</div>
         </div>
     </main>
     <script type="module">
-        let tracks = [];
+        // Built-in backup, used if shows.json is missing, broken or empty.
+        const base = 'https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/';
+        const backup = ["[2025.07.05] Live Russ T Full Circle DNB Show.mp3", "[2025.07.12] Live Russ T Full Circle DNB Show.mp3", "[2025.07.19] Live Russ T Full Circle DNB Show.mp3", "[2025.07.26] Live Russ T Full Circle DNB Show.mp3", "[2025.08.09] Live Russ T Full Circle DNB Show.mp3", "[2025.08.16] Live Russ T Full Circle DNB Show.mp3", "[2025.08.23] Live Russ T Full Circle DNB Show.mp3", "[2025.08.30] Live Russ T Full Circle DNB Show.mp3", "[2025.09.06] Live Russ T Full Circle DNB Show.mp3", "[2025.09.13] Live Russ T Full Circle DNB Show.mp3", "[2025.09.20] Live Russ T Full Circle DNB Show.mp3", "[2025.09.27] Live Russ T Full Circle DNB Show.mp3", "[2025.10.04] Live Russ T Full Circle DNB Show.mp3", "[2025.10.11] Live Russ T Full Circle DNB Show.mp3", "[2025.10.18] Live Russ T Full Circle DNB Show.mp3", "[2025.10.25] Live Russ T Full Circle DNB Show.mp3", "[2025.11.01] Live Russ T Full Circle DNB Show.mp3", "[2025.11.08] Live Russ T Full Circle DNB Show.mp3", "[2025.11.15] Live Russ T Full Circle DNB Show.mp3", "[2025.11.22] Live Russ T Full Circle DNB Show.mp3", "[2025.11.29] Live Russ T Full Circle DNB Show.mp3", "[2025.12.06] Live Russ T Full Circle DNB Show.mp3", "[2025.12.13] Live Russ T Full Circle DNB Show.mp3", "[2025.12.20] Live Russ T Full Circle DNB Show.mp3", "[2025.12.27] Live Russ T Full Circle DNB Show.mp3", "[2026.01.03] Live Russ T Full Circle DNB Show.mp3", "[2026.01.17] Live Russ T Ful Circle Show.mp3", "[2026.04.04] Live Russ T Full Circle Show.mp3", "[2026.04.11] Live Russ T Full Circle Show.mp3", "[2026.04.25] Live Russ T Full Circle Show.mp3", "[2026.05.09] Live Russ T Full Circle Show.mp3", "[2026.05.23] Live Rus T Full Circle Show.mp3", "[2026.06.06] Live Russ T Full Circle.mp3", "[2026.07.18] Live Russ T Full Circle Show.mp3", "[2026.07.25] Live Russ T Full Circle Show.mp3", "[2026.08.01] Live Russ T Full Circle Show.mp3", "[2026.08.08] Live Russ T Full Circle Show.mp3", "[2026.08.15] Live Russ T Full Circle Show.mp3", "[2026.08.22] Live Russ T Full Circle Show.mp3", "[2026.08.29] Live Russ T Full CIrcle Show.mp3", "[2026.09.19] Live Russ T Full Circle Show.mp3"].map(name => ({ name, url: base + encodeURIComponent(name) }));
+        let tracks = backup;
         try {
-            const res = await fetch('shows.json', { cache: 'no-cache' });
+            const res = await fetch('shows.json', { cache: 'no-cache', signal: AbortSignal.timeout(5000) });
             if (!res.ok) throw new Error(res.status);
-            tracks = await res.json();
-        } catch {
-            document.getElementById('status').textContent = 'Could not load the show list';
+            const data = await res.json();
+            const valid = Array.isArray(data) ? data.filter(t => typeof t?.name === 'string' && typeof t?.url === 'string') : [];
+            if (valid.length) tracks = valid;
+        } catch (error) {
+            console.warn('Using the built-in show list:', error);
         }
         const $ = id => document.getElementById(id);
         const list = $('list'), audio = $('audio'), now = $('now'), status = $('status');
@@ -513,18 +515,18 @@
         }
         function updateState() {
             const active = !audio.paused && !audio.ended;
-            const paused = audio.paused && selected;
+            const paused = Boolean(selected) && audio.paused && !audio.ended;
             playLabel.textContent = active ? 'PLAYING' : 'PLAY';
-            play.classList.toggle('primary', !active);
-            play.style.background = active ? '#35e58a' : '';
-            play.style.color = active ? '#07130b' : '';
             pauseLabel.textContent = paused ? 'PAUSED' : 'PAUSE';
-            pause.style.background = paused ? '#4a2828' : '';
-            pause.style.color = paused ? '#fff' : '';
+            play.classList.toggle('active', active);
+            pause.classList.toggle('active', paused);
+            play.setAttribute('aria-pressed', String(active));
+            pause.setAttribute('aria-pressed', String(paused));
         }
         function start(failMessage) {
             audio.play().then(() => { status.textContent = 'Playing'; updateState(); })
                 .catch(() => { status.textContent = failMessage; updateState(); });
+            updateState();
         }
         tracks.slice().reverse().forEach(track => {
             const b = document.createElement('button');
