@@ -19,18 +19,23 @@
             -webkit-tap-highlight-color: transparent
         }
 
-        html {
-            background: #080808;
-            scroll-behavior: smooth
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background: #080808
         }
 
         body {
             margin: 0;
-            min-height: 100vh;
-            background: #080808;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
             color: #f2f5f3;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            padding: 10px 14px calc(28px + env(safe-area-inset-bottom));
+            padding: 10px 14px 0
         }
 
         header,
@@ -40,6 +45,7 @@
         }
 
         header {
+            flex: none;
             min-height: 66px;
             display: flex;
             align-items: center;
@@ -56,7 +62,7 @@
         }
 
         .back {
-            flex: 0 0 auto;
+            flex: none;
             color: #e5ebe7;
             text-decoration: none;
             font-size: 13px;
@@ -66,12 +72,19 @@
             padding: 12px 15px;
             min-height: 48px;
             display: inline-flex;
-            align-items: center;
-            justify-content: center
+            align-items: center
         }
 
         main {
-            padding: 8px 0 24px
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding-top: 8px
+        }
+
+        main>* {
+            flex: none
         }
 
         h1 {
@@ -115,7 +128,7 @@
         }
 
         .seek-wrap {
-            margin: 0 0 15px
+            margin-bottom: 15px
         }
 
         .seek {
@@ -136,7 +149,7 @@
         .seek::-webkit-slider-runnable-track {
             height: 7px;
             border-radius: 99px;
-            background: linear-gradient(to right, var(--green) 0%, var(--green) var(--progress, 0%), #465149 var(--progress, 0%), #465149 100%)
+            background: linear-gradient(to right, var(--green) var(--progress, 0%), #465149 var(--progress, 0%))
         }
 
         .seek::-moz-range-track {
@@ -171,16 +184,10 @@
             box-shadow: 0 0 0 3px #35e58a30
         }
 
-        .seek:focus-visible {
-            outline: 3px solid var(--green);
-            outline-offset: 4px;
-            border-radius: 8px
-        }
-
         .time-row {
             display: flex;
             justify-content: space-between;
-            color: #a4afa8;
+            color: var(--muted);
             font-size: 12px;
             font-variant-numeric: tabular-nums;
             margin-top: 1px
@@ -190,14 +197,7 @@
             width: 21px;
             height: 21px;
             fill: currentColor;
-            flex: 0 0 auto
-        }
-
-        .control {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px
+            flex: none
         }
 
         .controls {
@@ -207,6 +207,10 @@
         }
 
         .control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
             border: 0;
             border-radius: 14px;
             min-height: 64px;
@@ -242,7 +246,16 @@
             font-weight: 900;
             letter-spacing: .12em;
             color: #aeb9b1;
-            margin: 20px 2px 10px
+            margin: 0 2px 4px
+        }
+
+        main>.scroller {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            margin: 0 -6px;
+            padding: 6px 6px calc(24px + env(safe-area-inset-bottom))
         }
 
         .list {
@@ -275,7 +288,8 @@
 
         .track:focus-visible,
         .back:focus-visible,
-        .control:focus-visible {
+        .control:focus-visible,
+        .seek:focus-visible {
             outline: 3px solid var(--green);
             outline-offset: 3px
         }
@@ -312,12 +326,14 @@
         }
 
         .track-title {
+            display: block;
             font-size: 15px;
             font-weight: 800;
             line-height: 1.25
         }
 
         .track-year {
+            display: block;
             font-size: 12px;
             color: #9ca89f;
             margin-top: 5px
@@ -328,10 +344,6 @@
             font-size: 12px;
             font-weight: 900;
             white-space: nowrap
-        }
-
-        .track.selected .playmark {
-            color: var(--green)
         }
 
         .foot {
@@ -348,7 +360,7 @@
 
         @media(min-width:700px) {
             body {
-                padding: 24px 30px 40px;
+                padding: 24px 30px 0;
                 background: radial-gradient(ellipse at 50% 12%, #17211c 0, #0b0d0c 45%, #070808 100%)
             }
 
@@ -359,10 +371,6 @@
             .back {
                 font-size: 12px;
                 padding: 10px 15px
-            }
-
-            main {
-                padding: 8px 0 40px
             }
 
             .player {
@@ -376,9 +384,56 @@
             }
         }
 
-        @media(prefers-reduced-motion:reduce) {
-            html {
-                scroll-behavior: auto
+        @media(max-height:700px) {
+            h1 {
+                font-size: 22px;
+                margin-top: 0
+            }
+
+            .sub,
+            .status {
+                display: none
+            }
+
+            header {
+                padding: 0 0 4px;
+                min-height: 0
+            }
+
+            .player {
+                padding: 12px;
+                margin-bottom: 8px
+            }
+
+            .now {
+                min-height: 0;
+                margin-bottom: 6px
+            }
+
+            .seek-wrap {
+                margin-bottom: 8px
+            }
+
+            .control {
+                min-height: 48px
+            }
+        }
+
+        @media(max-height:480px) {
+
+            h1,
+            .eyebrow,
+            .section-title {
+                display: none
+            }
+
+            .logo {
+                max-height: 32px
+            }
+
+            .back {
+                min-height: 36px;
+                padding: 6px 12px
             }
         }
     </style>
@@ -402,43 +457,61 @@
                 <div class="time-row"><span id="elapsed">0:00</span><span id="duration">--:--</span></div>
             </div>
             <div class="controls">
-                <button class="control primary" id="play" type="button" disabled><span class="button-icon"
-                        aria-hidden="true">▶</span><span id="play-label">PLAY</span></button>
+                <button class="control primary" id="play" type="button" disabled><span aria-hidden="true">▶</span><span
+                        id="play-label">PLAY</span></button>
                 <button class="control" id="pause" type="button" disabled><svg class="button-svg" viewBox="0 0 24 24"
                         aria-hidden="true">
-                        <path
-                            d="M6 4.5A1.5 1.5 0 0 1 7.5 3h1A1.5 1.5 0 0 1 10 4.5v15A1.5 1.5 0 0 1 8.5 21h-1A1.5 1.5 0 0 1 6 19.5v-15Zm8 0A1.5 1.5 0 0 1 15.5 3h1A1.5 1.5 0 0 1 18 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-15Z" />
+                        <path d="M6 3h4v18H6zM14 3h4v18h-4z" />
                     </svg><span id="pause-label">PAUSE</span></button>
             </div>
             <div class="status" id="status" aria-live="polite">Ready when you are</div>
             <audio id="audio" preload="none"></audio>
         </section>
         <div class="section-title">RECENT SHOWS FIRST</div>
-        <div class="list" id="list" aria-label="Archived broadcasts"></div>
-        <div class="foot">Audio streams directly from Bassdrive Archives. For safer use, choose a show and start
-            playback before driving. <a
-                href="https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/">Original
-                archive</a>.</div>
+        <div class="scroller">
+            <div class="list" id="list" aria-label="Archived broadcasts"></div>
+            <div class="foot">Audio streams directly from Bassdrive Archives. For safer use, choose a show and start
+                playback before driving. <a
+                    href="https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/">Original
+                    archive</a>.</div>
+        </div>
     </main>
     <script>
-        const tracks = [{ "name": "[2025.07.05] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.07.05%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.07.12] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.07.12%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.07.19] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.07.19%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.07.26] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.07.26%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.08.09] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.08.09%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.08.16] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.08.16%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.08.23] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.08.23%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.08.30] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.08.30%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.09.06] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.09.06%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.09.13] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.09.13%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.09.20] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.09.20%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.09.27] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.09.27%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.10.04] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.10.04%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.10.11] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.10.11%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.10.18] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.10.18%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.10.25] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.10.25%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.11.01] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.11.01%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.11.08] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.11.08%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.11.15] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.11.15%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.11.22] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.11.22%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.11.29] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.11.29%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.12.06] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.12.06%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.12.13] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.12.13%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.12.20] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.12.20%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2025.12.27] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2025.12.27%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2026.01.03] Live Russ T Full Circle DNB Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.01.03%5D%20Live%20Russ%20T%20Full%20Circle%20DNB%20Show.mp3" }, { "name": "[2026.01.17] Live Russ T Ful Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.01.17%5D%20Live%20Russ%20T%20Ful%20Circle%20Show.mp3" }, { "name": "[2026.04.04] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.04.04%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.04.11] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.04.11%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.04.25] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.04.25%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.05.09] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.05.09%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.05.23] Live Rus T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.05.23%5D%20Live%20Rus%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.06.06] Live Russ T Full Circle.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.06.06%5D%20Live%20Russ%20T%20Full%20Circle.mp3" }, { "name": "[2026.07.18] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.07.18%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.07.25] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.07.25%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.08.01] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.08.01%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.08.08] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.08.08%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.08.15] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.08.15%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.08.22] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.08.22%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }, { "name": "[2026.08.29] Live Russ T Full CIrcle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.08.29%5D%20Live%20Russ%20T%20Full%20CIrcle%20Show.mp3" }, { "name": "[2026.09.19] Live Russ T Full Circle Show.mp3", "url": "https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/%5B2026.09.19%5D%20Live%20Russ%20T%20Full%20Circle%20Show.mp3" }];
-        const list = document.getElementById('list'), audio = document.getElementById('audio');
-        const now = document.getElementById('now'), status = document.getElementById('status');
-        const play = document.getElementById('play'), pause = document.getElementById('pause');
-        const playLabel = document.getElementById('play-label'), pauseLabel = document.getElementById('pause-label');
-        const seek = document.getElementById('seek'), elapsed = document.getElementById('elapsed'), duration = document.getElementById('duration');
+        const base = 'https://bassdrivearchive.com/6%20-%20Saturday/Full%20Circle%20Show%20-%20Russ%20T/';
+        // To add a show, add its file name to the end of the right group (oldest first).
+        const named = (dates, title) => dates.split(' ').map(d => `[${d}] ${title}.mp3`);
+        const names = [
+            ...named('2025.07.05 2025.07.12 2025.07.19 2025.07.26 2025.08.09 2025.08.16 2025.08.23 2025.08.30 2025.09.06 2025.09.13 2025.09.20 2025.09.27 2025.10.04 2025.10.11 2025.10.18 2025.10.25 2025.11.01 2025.11.08 2025.11.15 2025.11.22 2025.11.29 2025.12.06 2025.12.13 2025.12.20 2025.12.27 2026.01.03', 'Live Russ T Full Circle DNB Show'),
+            ...named('2026.01.17', 'Live Russ T Ful Circle Show'),
+            ...named('2026.04.04 2026.04.11 2026.04.25 2026.05.09', 'Live Russ T Full Circle Show'),
+            ...named('2026.05.23', 'Live Rus T Full Circle Show'),
+            ...named('2026.06.06', 'Live Russ T Full Circle'),
+            ...named('2026.07.18 2026.07.25 2026.08.01 2026.08.08 2026.08.15 2026.08.22', 'Live Russ T Full Circle Show'),
+            ...named('2026.08.29', 'Live Russ T Full CIrcle Show'),
+            ...named('2026.09.19', 'Live Russ T Full Circle Show')
+        ];
+        const tracks = names.map(name => ({ name, url: base + encodeURIComponent(name) }));
+        const $ = id => document.getElementById(id);
+        const list = $('list'), audio = $('audio'), now = $('now'), status = $('status');
+        const play = $('play'), pause = $('pause'), playLabel = $('play-label'), pauseLabel = $('pause-label');
+        const seek = $('seek'), elapsed = $('elapsed'), duration = $('duration');
         let selected = null, seeking = false;
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
         function dateParts(name) {
             const m = name.match(/\[(\d{4})\.(\d{2})\.(\d{2})\]/);
             if (!m) return { year: '', month: 'SHOW', day: '—' };
-            const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-            return { year: m[1], month: months[Number(m[2]) - 1] || 'SHOW', day: m[3] };
+            return { year: m[1], month: months[m[2] - 1] || 'SHOW', day: m[3] };
         }
-        function displayName(name) { return name.replace(/^\[\d{4}\.\d{2}\.\d{2}\]\s*/, '').replace(/\.mp3$/i, '').replace(/\s+/g, ' ').trim(); }
-        function fmt(t) { if (!Number.isFinite(t) || t < 0) return '--:--'; t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; }
+        function displayName(name) { return name.replace(/^\[[\d.]+\]\s*/, '').replace(/\.mp3$/i, '').trim(); }
+        function fmt(t) {
+            if (!Number.isFinite(t) || t < 0) return '--:--';
+            t = Math.floor(t);
+            const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(t % 60).padStart(2, '0');
+            return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+        }
         function updateSeek() {
             const known = Number.isFinite(audio.duration) && audio.duration > 0;
-            if (!seeking) seek.value = known ? String(Math.round(audio.currentTime / audio.duration * 1000)) : 0;
+            if (!seeking) seek.value = known ? Math.round(audio.currentTime / audio.duration * 1000) : 0;
             seek.disabled = !known;
             seek.style.setProperty('--progress', known ? `${audio.currentTime / audio.duration * 100}%` : '0%');
             elapsed.textContent = fmt(audio.currentTime);
@@ -446,52 +519,49 @@
         }
         function updateState() {
             const active = !audio.paused && !audio.ended;
+            const paused = audio.paused && selected;
             playLabel.textContent = active ? 'PLAYING' : 'PLAY';
             play.classList.toggle('primary', !active);
             play.style.background = active ? '#35e58a' : '';
             play.style.color = active ? '#07130b' : '';
-            pauseLabel.textContent = audio.paused && selected ? 'PAUSED' : 'PAUSE';
-            pause.style.background = audio.paused && selected ? '#4a2828' : '';
-            pause.style.color = audio.paused && selected ? '#fff' : '';
-            pause.querySelector('svg').style.display = 'block';
+            pauseLabel.textContent = paused ? 'PAUSED' : 'PAUSE';
+            pause.style.background = paused ? '#4a2828' : '';
+            pause.style.color = paused ? '#fff' : '';
+        }
+        function start(failMessage) {
+            audio.play().then(() => { status.textContent = 'Playing'; updateState(); })
+                .catch(() => { status.textContent = failMessage; updateState(); });
         }
         tracks.slice().reverse().forEach(track => {
-            const b = document.createElement('button'); b.className = 'track'; b.type = 'button';
+            const b = document.createElement('button');
+            b.className = 'track'; b.type = 'button';
             const d = dateParts(track.name);
-            b.innerHTML = '<span class="date"><span class="day"></span><span class="month"></span></span><span class="track-copy"><span class="track-title"></span><span class="track-year"></span></span><span class="playmark">PLAY ▶</span>';
-            b.querySelector('.day').textContent = d.day; b.querySelector('.month').textContent = d.month;
-            b.querySelector('.track-title').textContent = 'Full Circle Show'; b.querySelector('.track-year').textContent = d.year;
-            b.setAttribute('aria-label', 'Play Full Circle Show, ' + d.month + ' ' + d.day + ', ' + d.year);
+            b.innerHTML = '<span class="date"><span class="day"></span><span class="month"></span></span><span class="track-copy"><span class="track-title">Full Circle Show</span><span class="track-year"></span></span><span class="playmark">PLAY ▶</span>';
+            b.querySelector('.day').textContent = d.day;
+            b.querySelector('.month').textContent = d.month;
+            b.querySelector('.track-year').textContent = d.year;
+            b.setAttribute('aria-label', `Play Full Circle Show, ${d.month} ${d.day}, ${d.year}`);
             b.addEventListener('click', () => {
-                selected = track; audio.src = track.url; audio.load(); now.textContent = d.month + ' ' + d.day + ', ' + d.year + ' · ' + displayName(track.name);
+                selected = track; audio.src = track.url; audio.load();
+                now.textContent = `${d.month} ${d.day}, ${d.year} · ${displayName(track.name)}`;
                 document.querySelectorAll('.track').forEach(x => { x.classList.remove('selected'); x.querySelector('.playmark').textContent = 'PLAY ▶'; });
                 b.classList.add('selected'); b.querySelector('.playmark').textContent = 'SELECTED';
-                play.disabled = false; pause.disabled = false; seek.disabled = true; seek.value = 0; updateSeek();
+                play.disabled = false; pause.disabled = false; seek.value = 0; updateSeek();
                 status.textContent = 'Loading show…'; updateState();
-                audio.play().then(() => { status.textContent = 'Playing'; updateState(); }).catch(() => { status.textContent = 'Autoplay blocked. Press PLAY to start.'; updateState(); });
+                start('Autoplay blocked. Press PLAY to start.');
             });
             list.appendChild(b);
         });
-        // Automatically start the newest show (the first row in the displayed list).
-        const firstShow = list.querySelector('.track');
-        if (firstShow) { firstShow.click(); }
-        play.addEventListener('click', () => {
-            if (!selected) return;
-            if (!audio.src) audio.src = selected.url;
-            audio.play().then(() => { status.textContent = 'Playing'; updateState(); }).catch(() => { status.textContent = 'Unable to start playback'; updateState(); });
-        });
+        play.addEventListener('click', () => { if (selected) start('Unable to start playback'); });
         pause.addEventListener('click', () => { audio.pause(); status.textContent = 'Paused'; updateState(); });
-        seek.addEventListener('input', () => { seeking = true; if (Number.isFinite(audio.duration)) elapsed.textContent = fmt(Number(seek.value) / 1000 * audio.duration); });
-        seek.addEventListener('change', () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value) / 1000 * audio.duration; seeking = false; updateSeek(); });
-        audio.addEventListener('loadedmetadata', updateSeek);
-        audio.addEventListener('durationchange', updateSeek);
-        audio.addEventListener('timeupdate', updateSeek);
-        audio.addEventListener('play', updateState);
-        audio.addEventListener('playing', () => { status.textContent = 'Playing'; updateState(); });
-        audio.addEventListener('pause', () => { if (selected) status.textContent = 'Paused'; updateState(); });
-        audio.addEventListener('waiting', () => { status.textContent = 'Buffering…'; updateState(); });
-        audio.addEventListener('ended', () => { status.textContent = 'Show finished'; updateState(); });
-        audio.addEventListener('error', () => { status.textContent = 'This recording could not be loaded'; updateState(); });
+        seek.addEventListener('input', () => { seeking = true; if (Number.isFinite(audio.duration)) elapsed.textContent = fmt(seek.value / 1000 * audio.duration); });
+        seek.addEventListener('change', () => { if (Number.isFinite(audio.duration)) audio.currentTime = seek.value / 1000 * audio.duration; seeking = false; updateSeek(); });
+        ['loadedmetadata', 'durationchange', 'timeupdate'].forEach(e => audio.addEventListener(e, updateSeek));
+        const on = (event, message) => audio.addEventListener(event, () => { if (message) status.textContent = message; updateState(); });
+        on('play'); on('playing', 'Playing'); on('pause', 'Paused'); on('waiting', 'Buffering…');
+        on('ended', 'Show finished'); on('error', 'This recording could not be loaded');
+        // Start the newest show (the first row).
+        list.querySelector('.track')?.click();
     </script>
 </body>
 
